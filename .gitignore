@@ -1,0 +1,13 @@
+build/
+install/
+log/
+runs/
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.DS_Store
+.ruff_cache/
+build-core/
+report/
+trial.csv

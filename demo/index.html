@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>差速移动机器人 · 路径跟踪回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px clamp(12px,3vw,42px);max-width:1430px;color:#172c44;background:#eff3f7;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.bar,.legend,.stats,.heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.heading{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,30px)}h2{font-size:16px}
+small,.legend,footer,p{color:#50647b;font-size:13px}.eyebrow{color:#14736e;letter-spacing:2px;font-weight:700;font-size:11px}
+button,select{border:1px solid #cad5df;background:white;border-radius:7px;padding:8px 12px;font:inherit;color:#162f48;cursor:pointer}button:hover,select:hover{border-color:#167a72}
+#bad{color:#a24424;background:#fff7ee;border-color:#f1c6ac}#play{background:#135c62;color:white;min-width:84px}
+nav{margin:19px 0 14px}nav select{margin-left:6px}nav label{font-size:13px;color:#405875}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(435px,1fr);gap:16px}
+section{border:1px solid #dce5ee;background:white;border-radius:14px;padding:19px;min-width:0}
+#map{background:#102537;border-radius:10px;height:clamp(285px,42vh,455px);margin:13px 0 8px}
+canvas{display:block;width:100%;height:172px}
+.legend{gap:16px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--color);margin-right:5px}
+.bar{margin-top:13px;gap:9px}input{flex:1;min-width:60px;accent-color:#12766e}
+.stats{justify-content:space-between;border-top:1px solid #e9edf1;margin-top:14px;padding-top:13px;gap:6px}
+.stats b{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;margin-top:8px;white-space:nowrap}
+th,td{padding:10px 6px;border-bottom:1px solid #ebeff3}
+th{color:#63768a;font-size:12px;font-weight:500}td:first-child,th:first-child{text-align:left}
+tbody tr{cursor:pointer}tr.sel{background:#e9f4f4}tbody tr:hover{background:#f2f7fa}
+td button{padding:0;color:var(--color);font-weight:bold;background:transparent;border:0}
+.fail{color:#b44328;font-weight:bold}#note{margin-top:15px;padding:12px 14px;border-radius:7px;background:#f2f6f9;min-height:66px}
+footer{margin:14px 0}#time{font-size:12px}aside{overflow:auto}
+@media(max-width:1020px){main{grid-template-columns:1fr}body{max-width:810px}}
+@media(max-width:520px){section{padding:11px}nav{gap:8px}select,button{padding:6px}td,th{padding:8px 3px;font-size:11px}.stats b{font-size:16px}.bar{gap:5px}small{font-size:11px}}
+</style>
+<header><div><div class="eyebrow">DRIVE LAB &nbsp; / &nbsp; PURE PURSUIT</div><h1>差速移动机器人路径跟踪</h1></div>
+<button id="bad">查看圆弧超差案例 ↗</button></header>
+<nav>
+<label>路径<select id="shape"><option value="line">直线</option><option value="arc">半圆弧</option><option value="sine" selected>S 形</option></select></label>
+<label>速度<select id="speed"><option>0.3</option><option selected>0.5</option><option>0.8</option><option value="var">变速</option></select> m/s</label>
+<label>初始偏移<select id="offset"><option>0</option><option selected>0.1</option><option>0.2</option></select> m</label>
+<label>前视策略<select id="method"><option value="fixed">固定</option><option value="speed">速度</option><option selected value="combined">速度 + 曲率</option></select></label>
+</nav>
+<main>
+<section>
+<div class="heading"><h2>车体轨迹</h2><small id="run"></small></div>
+<canvas id="map" aria-label="Gazebo 真值、参考路径及前视点"></canvas>
+<div class="legend"><span style="--color:#90a3b6">参考路径</span><span style="--color:#0c9a88">仿真真值</span><span style="--color:#eea438">前视点</span><span style="--color:#9183d4">里程计</span></div>
+<div class="bar"><button id="play">播放</button><input type="range" id="seek" min="0" step="0.01" aria-label="回放时间"><span id="time"></span><select id="rate" aria-label="回放速度"><option value=".5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></div>
+<div class="stats" id="metrics"></div>
+</section>
+<section>
+<div class="heading"><h2>横向误差 · mm</h2><select id="zoom" aria-label="误差时间范围"><option value="full">完整过程</option><option value="start">前 3 秒</option><option value="end">末段 3 秒</option></select></div>
+<canvas id="chart" aria-label="三种策略横向误差随时间的变化"></canvas>
+<div class="legend" id="key"></div>
+<div class="heading" style="margin-top:22px"><h2>同一工况下的完整结果</h2><small>点击行切换策略</small></div>
+<aside><table><thead><tr><th>前视策略</th><th>RMSE<br>mm</th><th>最大偏差<br>mm</th><th>用时<br>s</th><th>终点误差<br>mm</th><th>角速度 TV<br>rad/s</th></tr></thead><tbody id="results"></tbody></table></aside>
+<p id="note"></p>
+</section>
+</main>
+<footer>数据来自 Gazebo Harmonic 仿真 · 共 36 个工况，每个工况对比 3 种控制策略。回放按 10 Hz 抽样，表格取自 30 Hz 原始数据。角速度 TV 为相邻角速度指令差绝对值之和。终点误差超过 50 mm 标红。</footer>
+<script src="../results/traces.js"></script>
+<script src="replay.js"></script>
+</html>

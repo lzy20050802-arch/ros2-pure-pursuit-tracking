@@ -1,0 +1,63 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 15; 28; 44
+    Fixed Frame: odom
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Cell Size: 1
+      Plane Cell Count: 30
+      Enabled: true
+      Color: 80; 101; 120
+    - Class: rviz_default_plugins/Path
+      Name: Reference
+      Enabled: true
+      Color: 244; 174; 76
+      Line Style: Billboards
+      Line Width: 0.065
+      Topic:
+        Value: /reference_path
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+    - Class: rviz_default_plugins/Path
+      Name: Wheel odometry
+      Enabled: true
+      Color: 40; 221; 208
+      Line Style: Billboards
+      Line Width: 0.03
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.02
+      Topic:
+        Value: /actual_path
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+    - Class: rviz_default_plugins/PointStamped
+      Name: Target
+      Enabled: true
+      Radius: 0.08
+      Color: 255; 113; 96
+      Topic:
+        Value: /lookahead_point
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Name: Frames
+      Marker Scale: 0.35
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 65
+      X: 3.4
+      Y: -0.3
+      Angle: 0
+Window Geometry:
+  Width: 1250
+  Height: 820
