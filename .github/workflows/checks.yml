@@ -1,0 +1,23 @@
+name: Portable checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  core-and-results:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the C++17 checks
+        run: |
+          cmake -S . -B build -DCORE_ONLY=ON
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - name: Check evaluation logic and recorded runs
+        run: |
+          python3 -m unittest discover -s tests
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          tar -xzf results/runs.tar.gz
+          cmp runs/test.csv results/test.csv
+          cmp runs/calibration.csv results/calibration.csv
+          .venv/bin/python scripts/report.py runs
